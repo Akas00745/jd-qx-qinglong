@@ -30,12 +30,13 @@ echo "nginx 本机接口站就绪（127.0.0.1:8081，只放行 /open/）"
 
 # 2) 安装 Tailscale
 if ! command -v tailscale >/dev/null 2>&1; then
-  if curl -fsSL --max-time 30 https://tailscale.com/install.sh -o /tmp/tailscale-install.sh; then
-    sh /tmp/tailscale-install.sh
-  else
-    echo "官方安装脚本下载失败，尝试 apt 安装..."
-    sudo apt-get update && sudo apt-get install -y tailscale
-  fi
+  CODENAME="$(. /etc/os-release && echo "$UBUNTU_CODENAME")"
+  sudo mkdir -p --mode=0755 /usr/share/keyrings
+  curl -fsSL --max-time 30 "https://mirrors.ustc.edu.cn/tailscale/ubuntu/$CODENAME.noarmor.gpg" -o /tmp/tailscale.gpg     || curl -fsSL --max-time 30 "https://pkgs.tailscale.com/stable/ubuntu/$CODENAME.noarmor.gpg" -o /tmp/tailscale.gpg
+  sudo cp /tmp/tailscale.gpg /usr/share/keyrings/tailscale-archive-keyring.gpg
+  echo "deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://mirrors.ustc.edu.cn/tailscale/ubuntu $CODENAME main" \
+    | sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
+  sudo apt-get update && sudo apt-get install -y tailscale
 fi
 sudo systemctl enable --now tailscaled
 
