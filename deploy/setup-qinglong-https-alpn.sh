@@ -27,7 +27,7 @@ DOMAIN="$(echo "$IP" | tr '.' '-').sslip.io"
 echo "域名: $DOMAIN"
 
 # 安装 acme.sh（多源带超时，Gitee 优先）
-if [ ! -x "$HOME/.acme.sh/acme.sh" ]; then
+if [ ! -x /root/.acme.sh/acme.sh ] && ! sudo test -x /root/.acme.sh/acme.sh; then
   ok=""
   for src in \
     "https://gitee.com/neilpang/acme.sh/raw/master/acme.sh" \
@@ -43,20 +43,19 @@ if [ ! -x "$HOME/.acme.sh/acme.sh" ]; then
     echo "错误：acme.sh 三个来源都下载失败，已停止。" >&2
     exit 1
   fi
-  (cd /tmp && bash ./acme.sh --install --home "$HOME/.acme.sh")
+  sudo -i bash -c "cd /tmp && bash ./acme.sh --install --home /root/.acme.sh"
 fi
-ACME="$HOME/.acme.sh/acme.sh"
-"$ACME" --set-default-ca --server letsencrypt
+sudo -i /root/.acme.sh/acme.sh --set-default-ca --server letsencrypt --home /root/.acme.sh
 
 # TLS-ALPN 验证需要独占 443；续期时 nginx 已占 443，用 pre/post hook 停启
-sudo "$ACME" --issue -d "$DOMAIN" --alpn --tlsport 443 --keylength ec-256 \
-  --home "$HOME/.acme.sh" \
+sudo -i /root/.acme.sh/acme.sh --issue -d "$DOMAIN" --alpn --tlsport 443 --keylength ec-256 \
+  --home /root/.acme.sh \
   --pre-hook "systemctl stop nginx" \
   --post-hook "systemctl start nginx"
 
 sudo mkdir -p /etc/nginx/ssl
-sudo "$ACME" --install-cert -d "$DOMAIN" --ecc \
-  --home "$HOME/.acme.sh" \
+sudo -i /root/.acme.sh/acme.sh --install-cert -d "$DOMAIN" --ecc \
+  --home /root/.acme.sh \
   --key-file /etc/nginx/ssl/qinglong.key \
   --fullchain-file /etc/nginx/ssl/qinglong.crt \
   --reloadcmd "systemctl reload nginx"
