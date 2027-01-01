@@ -16,11 +16,14 @@
 1. 青龙面板 → 系统设置 → 应用设置 → 创建应用，名称 `JD-QX`，权限只勾「环境变量」。
 2. Quantumult X → 配置 → 重写 → 规则资源，添加 `qx/jd_cookie_to_qinglong.conf` 的原始链接，
    类型选「规则资源」。
-3. 配置 BoxJs（没有的话先在规则资源里添加 BoxJs 订阅，断开重连圈X 后 Safari 打开 boxjs.com），
-   添加三个字符串键：
-   - `jd_ql_url`：青龙地址，如 `http://你的面板IP:5700`，结尾不要加 `/`
-   - `jd_client_id`：第 1 步应用的 Client ID
-   - `jd_client_secret`：第 1 步应用的 Client Secret
+3. 配置 BoxJs：先在圈X 重写规则资源里添加 BoxJs 本体
+   `https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.quanx.conf`，
+   断开重连圈X 后 Safari 打开 boxjs.com，在「订阅」里添加本仓库的 BoxJs 订阅
+   `https://raw.githubusercontent.com/Akas00745/jd-qx-qinglong/main/boxjs/jd-qx-qinglong.boxjs.json`，
+   然后在「应用」里打开「京东 CK 同步青龙」，填三个字段：
+   - 青龙地址（`jd_ql_url`）：如 `http://你的面板IP:5700`，结尾不要加 `/`
+   - Client ID（`jd_client_id`）：第 1 步应用的 Client ID
+   - Client Secret（`jd_client_secret`）：第 1 步应用的 Client Secret
 4. 圈X 里开启「重写」和「MitM」，MitM 生成 CA 证书并安装，
    再到 iOS 设置 → 通用 → 关于本机 → 证书信任设置，打开 Quantumult X 证书信任。
 5. 开启圈X 连接，打开京东 App 随便逛一下。收到「京东 CK 已更新」通知后，
