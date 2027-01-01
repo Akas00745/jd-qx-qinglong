@@ -11,7 +11,8 @@
       "keys": [
         "jd_ql_url",
         "jd_client_id",
-        "jd_client_secret"
+        "jd_client_secret",
+        "jd_qx_force"
       ],
       "settings": [
         {
@@ -37,6 +38,12 @@
           "placeholder": "青龙 JD-QX 应用的 Client Secret",
           "type": "text",
           "val": ""
+        },
+        {
+          "id": "jd_qx_force",
+          "name": "强制上传一次（填 1 后开京东，自动变回 0）",
+          "val": "0",
+          "type": "text"
         }
       ],
       "author": "@Akas00745",

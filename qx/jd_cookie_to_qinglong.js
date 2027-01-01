@@ -168,7 +168,9 @@
     var now = Date.now();
     var stateKey = "jd_qx_last_" + ck.pinDecoded;
     var state = parseJson(storeRead(stateKey));
-    if (state.ptKey === ck.ptKey && now - (state.time || 0) < COOLDOWN_MS) {
+    var force = String(storeRead("jd_qx_force") || "") === "1";
+    if (force) storeWrite("jd_qx_force", "0");
+    if (!force && state.ptKey === ck.ptKey && now - (state.time || 0) < COOLDOWN_MS) {
       throttledNotify(
         "jd_qx_same_notify_" + ck.pinDecoded,
         "京东 CK 未变化",
