@@ -43,7 +43,7 @@ if [ ! -x "$HOME/.acme.sh/acme.sh" ]; then
     echo "错误：acme.sh 三个来源都下载失败，已停止。" >&2
     exit 1
   fi
-  bash /tmp/acme.sh --install --home "$HOME/.acme.sh"
+  (cd /tmp && bash ./acme.sh --install --home "$HOME/.acme.sh")
 fi
 ACME="$HOME/.acme.sh/acme.sh"
 "$ACME" --set-default-ca --server letsencrypt
