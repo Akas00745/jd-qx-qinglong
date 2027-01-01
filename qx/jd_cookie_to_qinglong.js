@@ -192,8 +192,15 @@
         {},
         ""
       );
-      var token = (parseJson(tokenResp.body).data || {}).token;
-      if (!token) throw new Error("获取青龙 token 失败，检查 client_id/client_secret 和环境变量权限");
+      var tokenJson = parseJson(tokenResp.body);
+      var token = (tokenJson.data || {}).token;
+      if (!token) {
+        throw new Error(
+          "获取青龙 token 失败（HTTP " + tokenResp.status +
+          (tokenJson.message ? "：" + tokenJson.message : "") +
+          "），检查青龙地址、client_id/client_secret 和环境变量权限"
+        );
+      }
 
       var auth = { "Content-Type": "application/json", Authorization: "Bearer " + token };
       var value = "pt_key=" + ck.ptKey + ";pt_pin=" + ck.ptPin + ";";
