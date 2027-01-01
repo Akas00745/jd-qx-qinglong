@@ -45,16 +45,16 @@ if [ ! -x /root/.acme.sh/acme.sh ] && ! sudo test -x /root/.acme.sh/acme.sh; the
   fi
   sudo -i bash -c "cd /tmp && bash ./acme.sh --install --home /root/.acme.sh"
 fi
-sudo -i /root/.acme.sh/acme.sh --set-default-ca --server letsencrypt --home /root/.acme.sh
+sudo env -u SUDO_USER -u SUDO_UID -u SUDO_GID HOME=/root /root/.acme.sh/acme.sh --set-default-ca --server letsencrypt --home /root/.acme.sh
 
 # TLS-ALPN 验证需要独占 443；续期时 nginx 已占 443，用 pre/post hook 停启
-sudo -i /root/.acme.sh/acme.sh --issue -d "$DOMAIN" --alpn --tlsport 443 --keylength ec-256 \
+sudo env -u SUDO_USER -u SUDO_UID -u SUDO_GID HOME=/root /root/.acme.sh/acme.sh --issue -d "$DOMAIN" --alpn --tlsport 443 --keylength ec-256 \
   --home /root/.acme.sh \
   --pre-hook "systemctl stop nginx" \
   --post-hook "systemctl start nginx"
 
 sudo mkdir -p /etc/nginx/ssl
-sudo -i /root/.acme.sh/acme.sh --install-cert -d "$DOMAIN" --ecc \
+sudo env -u SUDO_USER -u SUDO_UID -u SUDO_GID HOME=/root /root/.acme.sh/acme.sh --install-cert -d "$DOMAIN" --ecc \
   --home /root/.acme.sh \
   --key-file /etc/nginx/ssl/qinglong.key \
   --fullchain-file /etc/nginx/ssl/qinglong.crt \
