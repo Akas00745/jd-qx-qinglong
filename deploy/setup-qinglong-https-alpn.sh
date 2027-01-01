@@ -26,9 +26,23 @@ fi
 DOMAIN="$(echo "$IP" | tr '.' '-').sslip.io"
 echo "域名: $DOMAIN"
 
-# 安装 acme.sh（jsDelivr 镜像，国内可达）
+# 安装 acme.sh（多源带超时，Gitee 优先）
 if [ ! -x "$HOME/.acme.sh/acme.sh" ]; then
-  curl -fsSL https://cdn.jsdelivr.net/gh/acmesh-official/acme.sh@master/acme.sh -o /tmp/acme.sh
+  ok=""
+  for src in \
+    "https://gitee.com/neilpang/acme.sh/raw/master/acme.sh" \
+    "https://cdn.jsdelivr.net/gh/acmesh-official/acme.sh@master/acme.sh" \
+    "https://get.acme.sh"; do
+    if curl -fsSL --max-time 30 "$src" -o /tmp/acme.sh && [ -s /tmp/acme.sh ]; then
+      echo "acme.sh 下载成功（来源: $src）"
+      ok=1
+      break
+    fi
+  done
+  if [ -z "$ok" ]; then
+    echo "错误：acme.sh 三个来源都下载失败，已停止。" >&2
+    exit 1
+  fi
   bash /tmp/acme.sh --install --home "$HOME/.acme.sh" --no-alias
 fi
 ACME="$HOME/.acme.sh/acme.sh"
